@@ -59,7 +59,10 @@ EXTRA_RU_WORDS = [
     "спотифай", "нетфликс", "твич", "стим", "авито", "озон", "вайлдберриз",
     "википедия", "переводчик", "погода", "новости", "фильмы", "музыка",
     "кино", "сериалы", "аниме", "игры", "мемы", "карты", "такси", "сбер",
-    "тинькофф", "госуслуги", "нейросеть", "чатгпт", "гмайл", "браузер",
+    "тинькофф", "госуслуги", "нейросеть", "нейросети", "нейронка", "нейронки",
+    "чатгпт", "гпт", "клод", "джемини", "гемини", "дипсик", "грок", "мистраль",
+    "квен", "перплексити", "миджорни", "копайлот", "курсор", "оллама",
+    "промпт", "промпты", "токен", "токены", "гмайл", "браузер",
 ]
 
 # Strict allowlists for 2-letter words so noisy .mo abbreviations (like 'gj', 'lf', 'yt', 'св')
@@ -123,8 +126,13 @@ EXTRA_EN_WORDS = [
     "heap", "cache", "proxy", "socket", "port", "host", "domain", "server",
     "client", "backend", "frontend", "fullstack", "devops", "deploy", "prod",
     "staging", "dev", "local", "remote", "repo", "issue", "pr", "review",
-    "gmail", "youtube", "google", "yandex", "reddit", "chatgpt", "claude",
-    "gemini", "discord", "telegram", "spotify", "netflix", "twitch", "steam",
+    "gmail", "youtube", "google", "yandex", "reddit", "gpt", "chatgpt",
+    "openai", "claude", "anthropic", "gemini", "deepseek", "grok", "mistral",
+    "llama", "qwen", "perplexity", "midjourney", "copilot", "cursor",
+    "windsurf", "antigravity", "ollama", "huggingface", "sora", "kling",
+    "runway", "suno", "udio", "elevenlabs", "notebooklm", "openrouter",
+    "vllm", "comfyui", "flux",
+    "discord", "telegram", "spotify", "netflix", "twitch", "steam",
     "wikipedia", "stackoverflow", "whatsapp", "instagram", "tiktok", "twitter",
     "facebook", "linkedin", "notion", "figma", "slack", "zoom", "vercel",
     "cloudflare", "supabase", "firebase", "postgres", "redis", "nginx",
