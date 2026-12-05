@@ -1,0 +1,20 @@
+{
+  "en_layout_index": 0,
+  "ru_layout_index": 1,
+  "min_chars_midword": 3,
+  "word_timeout_seconds": 3.0,
+  "key_replay_delay_ms": 4,
+  "layout_switch_settle_ms": 20,
+  "manual_convert_key": "PAUSE",
+  "excluded_window_classes": [
+    "keepassxc",
+    "1password",
+    "bitwarden",
+    "org.keepassxc.keepassxc",
+    "pinentry-gtk",
+    "pinentry-qt",
+    "gcr-prompter"
+  ],
+  "notify_on_switch": false,
+  "debug": false
+}
