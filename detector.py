@@ -133,9 +133,11 @@ class LayoutDetector:
             if len(parts) == 2 and parts[0] and parts[1]:
                 if parts[1] in DOT_EXTENSIONS or parts[0] in self.words["en"]:
                     return True
-            # Leading dot (hidden file like .config, .bashrc)
+            # Leading dot (hidden file like .config, .bashrc, .env, .git)
             if en_low.startswith(".") and len(en_low) >= 2 and en_low[1:].isalpha():
-                return True
+                rest = en_low[1:]
+                if rest in self.words["en"] or rest[:3] in self.prefixes["en"] or rest in {"bashrc", "zshrc", "env", "git", "ssh", "config", "local", "cache"}:
+                    return True
         # Code indexing like arr[i] or foo; where prefix before punctuation is a valid EN word (>=3 chars)
         for sep in ("[", "]", ";"):
             idx = en_low.find(sep)
@@ -204,23 +206,25 @@ class LayoutDetector:
                 or (n > 4 and alt_low[:4] in self.prefixes["ru"])
                 or (alt_low in self.words["ru"])
             )
-            if not alt_valid:
-                return False
 
             # Strong signal: EN text contains punctuation keys that are RU letters ([, ], ;, ,, ., ', `)
             has_en_punct = any(ch in EN_PUNCT_CHARS for ch in cur_low)
             ru_score = self._ngram_score(alt_low, "ru", is_complete=False)
             if has_en_punct:
-                # Avoid false switch on 3-char code like "[ab" unless RU score is solid
-                return ru_score > -8.2
+                if alt_valid:
+                    return ru_score > -8.2
+                # Even OOV Russian words with EN punctuation (like '.ne,' -> 'ютуб' or 'ubn[f,' -> 'гитхаб')
+                return n >= 4 and ru_score > -7.8
 
             # Pure ASCII letters in EN -> compare n-gram scores
             en_score = self._ngram_score(cur_low, "en", is_complete=False)
-            # Require EN to look bad AND RU to look good with clear margin
             margin = ru_score - en_score
+            if not alt_valid:
+                # Allow OOV Russian words >= 4 chars when EN is clearly gibberish and RU n-grams are strong
+                return n >= 4 and en_score < -9.0 and ru_score > -7.6 and margin > 2.2
             if n == 3:
                 return en_score < -8.8 and ru_score > -7.8 and margin > 1.5
-            return en_score < -8.2 and ru_score > -8.0 and margin > 1.2
+            return en_score < -8.0 and ru_score > -8.0 and margin > 1.2
 
         else:  # current_lang == "ru" -> check if user meant English
             # Target must be pure English letters (skip if alt has punctuation like [ ] ; , .)
@@ -232,20 +236,20 @@ class LayoutDetector:
                 or (n > 4 and alt_low[:4] in self.prefixes["en"])
                 or (alt_low in self.words["en"])
             )
-            if not alt_valid:
-                return False
 
             en_score = self._ngram_score(alt_low, "en", is_complete=False)
             ru_score = self._ngram_score(cur_low, "ru", is_complete=False)
 
             # Instant signal: impossible Russian letter sequence + valid English prefix
-            if self._has_ru_impossible(cur_low) and en_score > -8.2:
+            if self._has_ru_impossible(cur_low) and alt_valid and en_score > -8.2:
                 return True
 
             margin = en_score - ru_score
+            if not alt_valid:
+                return n >= 4 and ru_score < -9.0 and en_score > -7.6 and margin > 2.2
             if n == 3:
                 return ru_score < -8.8 and en_score > -7.8 and margin > 1.5
-            return ru_score < -8.2 and en_score > -8.0 and margin > 1.2
+            return ru_score < -8.0 and en_score > -8.0 and margin > 1.2
 
     def should_switch_word_end(
         self,

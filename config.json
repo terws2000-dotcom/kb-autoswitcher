@@ -3,8 +3,8 @@
   "ru_layout_index": 1,
   "min_chars_midword": 3,
   "word_timeout_seconds": 3.0,
-  "key_replay_delay_ms": 4,
-  "layout_switch_settle_ms": 20,
+  "key_replay_delay_ms": 6,
+  "layout_switch_settle_ms": 35,
   "manual_convert_key": "PAUSE",
   "excluded_window_classes": [
     "keepassxc",

@@ -38,6 +38,7 @@ class HyprlandController:
         self.ru_index = ru_index
         self.current_lang: str = "en"
         self.active_window_class: str = ""
+        self.main_keyboard_name: str = ""
         self._sock: socket.socket | None = None
         self._recv_buf: str = ""
 
@@ -59,6 +60,7 @@ class HyprlandController:
             if main_kbd is None and keyboards:
                 main_kbd = keyboards[0]
             if main_kbd:
+                self.main_keyboard_name = main_kbd.get("name", "")
                 idx = main_kbd.get("active_layout_index", 0)
                 lang = _lang_from_keymap_name(main_kbd.get("active_keymap", ""))
                 if lang:
@@ -125,10 +127,14 @@ class HyprlandController:
             if ev_name == "activelayout":
                 # Format: KEYBOARD_NAME,LAYOUT_NAME
                 if "," in payload:
-                    _, layout_name = payload.rsplit(",", 1)
-                    lang = _lang_from_keymap_name(layout_name)
-                    if lang:
-                        self.current_lang = lang
+                    kbd_name, layout_name = payload.rsplit(",", 1)
+                    if (
+                        not self.main_keyboard_name
+                        or kbd_name == self.main_keyboard_name
+                    ):
+                        lang = _lang_from_keymap_name(layout_name)
+                        if lang:
+                            self.current_lang = lang
             elif ev_name == "activewindow":
                 # Format: WINDOW_CLASS,WINDOW_TITLE
                 win_class = payload.split(",", 1)[0].lower()

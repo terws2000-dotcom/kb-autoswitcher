@@ -55,6 +55,11 @@ EXTRA_RU_WORDS = [
     "ёлка", "елка", "ёжик", "ежик", "мёд", "лёд", "счёт", "чёрный", "жёлтый",
     "зелёный", "тёплый", "лёгкий", "тяжёлый", "серьёзный", "надёжный",
     "пшеница", "пшено", "пчела", "руда", "рудник", "рудой",
+    "ютуб", "яндекс", "гугл", "гитхаб", "телеграм", "ватсап", "дискорд",
+    "спотифай", "нетфликс", "твич", "стим", "авито", "озон", "вайлдберриз",
+    "википедия", "переводчик", "погода", "новости", "фильмы", "музыка",
+    "кино", "сериалы", "аниме", "игры", "мемы", "карты", "такси", "сбер",
+    "тинькофф", "госуслуги", "нейросеть", "чатгпт", "гмайл", "браузер",
 ]
 
 # Strict allowlists for 2-letter words so noisy .mo abbreviations (like 'gj', 'lf', 'yt', 'св')
@@ -118,6 +123,12 @@ EXTRA_EN_WORDS = [
     "heap", "cache", "proxy", "socket", "port", "host", "domain", "server",
     "client", "backend", "frontend", "fullstack", "devops", "deploy", "prod",
     "staging", "dev", "local", "remote", "repo", "issue", "pr", "review",
+    "gmail", "youtube", "google", "yandex", "reddit", "chatgpt", "claude",
+    "gemini", "discord", "telegram", "spotify", "netflix", "twitch", "steam",
+    "wikipedia", "stackoverflow", "whatsapp", "instagram", "tiktok", "twitter",
+    "facebook", "linkedin", "notion", "figma", "slack", "zoom", "vercel",
+    "cloudflare", "supabase", "firebase", "postgres", "redis", "nginx",
+    "firefox", "chromium", "brave", "chrome", "browser",
 ]
 
 

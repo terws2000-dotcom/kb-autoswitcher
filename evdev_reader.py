@@ -24,30 +24,41 @@ def _bit_is_set(buf: bytes, bit: int) -> bool:
     return bool(buf[byte_idx] & (1 << (bit % 8)))
 
 
-def _is_keyboard_device(fd: int, name: str) -> bool:
-    """Return True if the evdev fd is a real typing keyboard (and not our virtual device)."""
+BTN_LEFT = 0x110   # 272
+BTN_RIGHT = 0x111  # 273
+BTN_MIDDLE = 0x112 # 274
+POINTER_BUTTONS = {BTN_LEFT, BTN_RIGHT, BTN_MIDDLE}
+
+
+def _classify_device(fd: int, name: str) -> str | None:
+    """Return 'kbd', 'pointer', or None (skip our own virtual device and irrelevant devices)."""
     low = name.lower()
     if VIRTUAL_DEVICE_NAME in low or "autoswitcher" in low:
-        return False
+        return None
 
     # Check EV_KEY support
     ev_bits = bytearray(8)
     try:
         fcntl.ioctl(fd, EVIOCGBIT_0_8, ev_bits)
     except OSError:
-        return False
+        return None
     if not _bit_is_set(ev_bits, EV_KEY):
-        return False
+        return None
 
-    # Check standard typing keys (Q, A, Z, Space, Enter) so we skip power buttons / mice / hotkeys
     key_bits = bytearray(96)
     try:
         fcntl.ioctl(fd, EVIOCGBIT_KEY_96, key_bits)
     except OSError:
-        return False
+        return None
 
-    required = (KEY_Q, KEY_A, KEY_Z, KEY_SPACE, KEY_ENTER)
-    return all(_bit_is_set(key_bits, k) for k in required)
+    required_kbd = (KEY_Q, KEY_A, KEY_Z, KEY_SPACE, KEY_ENTER)
+    if all(_bit_is_set(key_bits, k) for k in required_kbd):
+        return "kbd"
+
+    if _bit_is_set(key_bits, BTN_LEFT):
+        return "pointer"
+
+    return None
 
 
 @dataclass
@@ -58,10 +69,11 @@ class KeyEvent:
 
 
 class KeyboardDevice:
-    def __init__(self, path: str, fd: int, name: str) -> None:
+    def __init__(self, path: str, fd: int, name: str, kind: str = "kbd") -> None:
         self.path = path
         self.fd = fd
         self.name = name
+        self.kind = kind
 
     def read_events(self) -> list[KeyEvent]:
         """Read all currently buffered EV_KEY events without blocking."""
@@ -117,8 +129,9 @@ def discover_keyboards(existing_paths: set[str] | None = None) -> tuple[list[Key
             os.close(fd)
             continue
 
-        if _is_keyboard_device(fd, name):
-            found.append(KeyboardDevice(path=path, fd=fd, name=name))
+        kind = _classify_device(fd, name)
+        if kind is not None:
+            found.append(KeyboardDevice(path=path, fd=fd, name=name, kind=kind))
         else:
             os.close(fd)
 

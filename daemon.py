@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 from detector import LayoutDetector, MODEL_PATH
-from evdev_reader import KeyboardDevice, discover_keyboards
+from evdev_reader import KeyboardDevice, POINTER_BUTTONS, discover_keyboards
 from hyprland import HyprlandController
 from keymap import (
     ALT_KEYS,
@@ -139,10 +139,11 @@ class AutoSwitcherDaemon:
         new_devs, perm_denied = discover_keyboards(existing_paths)
         for dev in new_devs:
             self.keyboards[dev.fd] = dev
-            self.selector.register(dev.fd, selectors.EVENT_READ, data=("kbd", dev))
-            logging.info("Attached keyboard: %s (%s)", dev.name, dev.path)
+            self.selector.register(dev.fd, selectors.EVENT_READ, data=("input", dev))
+            logging.info("Attached %s: %s (%s)", dev.kind, dev.name, dev.path)
 
-        if initial and not self.keyboards:
+        has_kbd = any(d.kind == "kbd" for d in self.keyboards.values())
+        if initial and not has_kbd:
             if perm_denied:
                 logging.error(
                     "Нет доступа к /dev/input/event* (Permission denied).\n"
@@ -359,12 +360,12 @@ class AutoSwitcherDaemon:
                             self.selector.unregister(key.fd)
                         except KeyError:
                             pass
-                elif kind == "kbd":
+                elif kind == "input":
                     dev: KeyboardDevice = obj
                     try:
                         events = dev.read_events()
                     except OSError:
-                        logging.info("Keyboard disconnected: %s", dev.name)
+                        logging.info("Device disconnected: %s", dev.name)
                         try:
                             self.selector.unregister(dev.fd)
                         except KeyError:
@@ -373,8 +374,13 @@ class AutoSwitcherDaemon:
                         dev.close()
                         continue
 
-                    for ev in events:
-                        self._handle_key_event(ev.code, ev.value, now)
+                    if dev.kind == "pointer":
+                        for ev in events:
+                            if ev.code in POINTER_BUTTONS and ev.value == 1:
+                                self._reset_word()
+                    else:
+                        for ev in events:
+                            self._handle_key_event(ev.code, ev.value, now)
 
             # Periodic hotplug scan & Hyprland socket reconnect
             if now - last_rescan >= 5.0:
